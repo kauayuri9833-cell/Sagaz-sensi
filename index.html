@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sagaz Sensi</title>
+<meta name="claude:search" content="Sagaz Sensi é um app escuro para celular que sugere sensibilidade de Free Fire (geral, ponto vermelho, 2x, 4x, AWM e olhadinha), tamanho e posição do botão de atirar e ajustes do celular por marca e modelo. Tem análise de clipe do treinamento com câmera lenta e marcação de erros, presets de estilo, comparação antes e depois e favoritos. Parece um gerador de sensi com prévia do HUD.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark;--bg:#160b0d;--pn:#211215;--pn2:#2b171c;--ln:#3d242b;--ink:#fbefe9;--mut:#c4a59e;--fire:#ff4f2b;--fire2:#ff8a5c;--ice:#7cc8ff;--hd:'Chakra Petch',system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+h1,h2,h3{font-family:var(--hd);line-height:1.05;margin:0}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:12px;border:1px solid var(--ln);background:var(--pn2);padding:0 14px;font-weight:600}
+button:hover{border-color:var(--mut)}
+button.hot{background:var(--fire);border-color:var(--fire);color:#1b0805}
+button.ghost{background:transparent}
+:focus-visible{outline:3px solid var(--ice);outline-offset:2px}
+input,select{font-size:16px;min-height:44px;border-radius:12px;border:1px solid var(--ln);background:var(--pn2);padding:0 12px}
+.band{padding-left:max(16px,4vw,env(safe-area-inset-left,0px));padding-right:max(16px,4vw,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.small{font-size:13px;color:var(--mut)}
+.mut{color:var(--mut)}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:linear-gradient(160deg,#3a120e,#160b0d 70%);padding-top:22px;padding-bottom:14px;border-bottom:1px solid var(--ln)}
+header h1{font-size:clamp(34px,6vw,52px);letter-spacing:.5px}
+header h1 b{color:var(--fire)}
+header p{margin:6px 0 0;color:var(--mut);max-width:60ch}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--ln)}
+nav .wrap{display:flex;gap:6px;overflow-x:auto;padding-block:8px}
+nav button{flex:none;background:transparent;border-color:transparent}
+nav button[aria-selected=true]{background:var(--pn2);border-color:var(--fire);color:var(--fire2)}
+</style>
+<header class="band"><div class="wrap">
+  <h1>Sagaz <b>Sensi</b></h1>
+  <p>Sensi, botão de atirar e ajustes do celular para Free Fire. Os valores são uma base para calibrar no modo treinamento.</p>
+</div></header>
+<nav class="band" aria-label="Seções"><div class="wrap" role="tablist">
+  <button role="tab" id="t-aparelho" data-tab="aparelho">Aparelho</button>
+  <button role="tab" id="t-clipe" data-tab="clipe">Análise de clipe</button>
+  <button role="tab" id="t-presets" data-tab="presets">Presets e comparação</button>
+  <button role="tab" id="t-salvos" data-tab="salvos">Salvos</button>
+</div></nav>
+
+<style>
+main{padding-top:18px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+@media(min-width:900px){.grid{grid-template-columns:minmax(0,360px) minmax(0,1fr)}.grid>.card:first-child{align-self:start;position:sticky;top:72px}}
+.card{background:var(--pn);border:1px solid var(--ln);border-radius:18px;padding:16px}
+.card h2{font-size:24px;margin-bottom:10px}
+.card h3{font-size:18px;margin:18px 0 8px;color:var(--fire2)}
+.search{position:relative}
+.search svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:20px;height:20px;stroke:var(--mut)}
+.search input{width:100%;padding-left:42px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.chips button{min-height:38px;padding:0 12px;font-size:14px;border-radius:99px}
+.chips button[aria-pressed=true]{background:var(--fire);color:#1b0805;border-color:var(--fire)}
+#list{display:grid;gap:6px;max-height:380px;overflow-y:auto;padding-right:4px}
+#list button{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;width:100%;min-height:52px}
+#list button span{font-size:13px;color:var(--mut);font-weight:400;flex:none}
+#list button[aria-current=true]{border-color:var(--fire);background:#3a1a18}
+details.man{margin-top:12px}
+details.man summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--fire2);font-weight:600}
+.row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.row3 label{font-size:13px;color:var(--mut);display:grid;gap:4px}
+.row3 input,.row3 select{width:100%}
+</style>
+<main class="band"><div class="wrap">
+
+<section id="p-aparelho" role="tabpanel" aria-labelledby="t-aparelho">
+ <div class="grid">
+  <div class="card">
+   <h2>Escolha o celular</h2>
+   <div class="search">
+    <svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>
+    <input id="q" type="search" placeholder="Buscar modelo (ex.: Poco X8 Pro)" aria-label="Buscar modelo">
+   </div>
+   <div class="chips" id="brands"></div>
+   <div id="list" aria-label="Modelos"></div>
+   <p class="small" style="margin:10px 0 0">Dados de tela aproximados. O Poco X8 Pro usa a ficha oficial da Xiaomi.</p>
+   <details class="man" id="man">
+    <summary>Não achou? Use o perfil manual</summary>
+    <div class="row3">
+     <label>Tela (pol.)<input id="m-s" type="number" min="4.5" max="8.5" step="0.01" value="6.6"></label>
+     <label>Taxa (Hz)<select id="m-hz"><option>60</option><option>90</option><option selected>120</option><option>144</option></select></label>
+     <label>Desempenho<select id="m-p"><option value="1">Fraco</option><option value="2" selected>Médio</option><option value="3">Forte</option></select></label>
+    </div>
+    <p style="margin:8px 0 0"><label class="small">Sistema <select id="m-os"><option value="Android">Android</option><option value="iPhone">iPhone</option></select></label>
+    <button id="m-go" class="hot" style="margin-left:6px">Usar meu perfil</button></p>
+   </details>
+  </div>
+
+<style>
+.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px}
+.top h2{font-size:clamp(26px,4vw,36px);margin:0}
+.spec{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}
+.spec span{background:var(--pn2);border:1px solid var(--ln);border-radius:99px;padding:3px 10px;font-size:14px}
+.note{border-left:3px solid var(--fire);background:#2a1310;padding:10px 12px;border-radius:0 12px 12px 0;margin:12px 0;font-size:15px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{min-height:40px}
+.seg button[aria-pressed=true]{border-color:var(--fire);color:var(--fire2);background:#3a1a18}
+.sens{display:grid;gap:10px}
+.sv{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:'lb st' 'tr tr';align-items:center;gap:4px 10px}
+.sv .lb{grid-area:lb}.sv .st{grid-area:st}.sv .tr{grid-area:tr}
+@media(min-width:560px){.sv{grid-template-columns:8em minmax(0,1fr) auto;grid-template-areas:'lb tr st'}}
+.sv .lb{font-size:15px;line-height:1.2}
+.tr{position:relative;height:12px;background:var(--pn2);border-radius:99px;border:1px solid var(--ln)}
+.tr i{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:linear-gradient(90deg,#b72a14,var(--fire))}
+.tr b{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ice)}
+.st{display:flex;align-items:center;gap:4px}
+.st button{min-width:40px;min-height:40px;padding:0}
+.st output{font-family:var(--hd);font-size:22px;min-width:2.4em;text-align:center}
+.hudw{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:center}
+@media(min-width:700px){.hudw{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}}
+#hud{width:100%;height:auto;display:block}
+.sv.hr{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:'lb st';margin-top:6px}
+ul.set{margin:0;padding-left:20px}
+ul.set li{margin:6px 0}
+ul.set li b{color:var(--ink)}
+.tag{font-size:12px;border-radius:99px;padding:1px 8px;margin-left:6px;vertical-align:middle;border:1px solid var(--ln);color:var(--mut)}
+.tag.no{border-color:#6b3a3a;color:#ffb3a3}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+</style>
+  <div class="card" id="res">
+   <div class="top">
+    <div><p class="small" style="margin:0" id="r-brand"></p><h2 id="r-name"></h2></div>
+    <div class="seg" id="fingers" aria-label="Quantos dedos você usa">
+     <button data-f="2">2 dedos</button><button data-f="3">3 dedos</button><button data-f="4">4 dedos</button>
+    </div>
+   </div>
+   <div class="spec" id="r-spec"></div>
+   <p class="note">Isto é uma <b>base de partida</b>. Cada pessoa tem um toque e um jeito de puxar. Mude um valor por vez e teste uns 5 minutos no modo treinamento antes de mudar outro. Não existe sensi "xitada": painel, regedit e APK modificado são hack e dão ban.</p>
+
+   <h3>Sensibilidade no jogo <span class="small" id="r-preset"></span></h3>
+   <div class="sens" id="sens"></div>
+   <p class="small" style="margin:8px 0 0">Escala do jogo: 0 a 200. A linha azul marca a base do aparelho.</p>
+
+   <h3>Botão de atirar</h3>
+   <div class="hudw">
+    <svg id="hud" viewBox="0 0 400 196" role="img" aria-label="Prévia do HUD com o botão de atirar"></svg>
+    <div>
+     <div class="sv hr"><span class="lb">Tamanho</span><div class="st" data-k="btn"><button aria-label="Diminuir">−</button><output></output><button aria-label="Aumentar">+</button></div></div>
+     <div class="sv hr" id="upRow"><span class="lb">Tiro de cima</span><div class="st" data-k="up"><button aria-label="Diminuir">−</button><output></output><button aria-label="Aumentar">+</button></div></div>
+     <div class="sv hr"><span class="lb">Transparência</span><div class="st" data-k="tp"><button aria-label="Diminuir">−</button><output></output><button aria-label="Aumentar">+</button></div></div>
+     <p id="r-pos" style="margin:10px 0 0;font-size:15px"></p>
+    </div>
+   </div>
+
+   <h3>No jogo</h3>
+   <ul class="set" id="r-in"></ul>
+   <h3>No celular (fora do jogo)</h3>
+   <ul class="set" id="r-out"></ul>
+
+   <div class="acts">
+    <button id="a-before">Salvar como "Antes"</button>
+    <button id="a-clip" class="ghost">Analisar um clipe</button>
+   </div>
+  </div>
+ </div>
+</section>
+
+<style>
+.clipg{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+@media(min-width:900px){.clipg{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}}
+.drop{display:grid;place-items:center;text-align:center;gap:6px;border:2px dashed var(--ln);border-radius:16px;padding:22px;background:var(--pn2)}
+.drop input{display:none}
+video{width:100%;max-height:60vh;background:#000;border-radius:14px;display:block}
+.ctl{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.ctl button{min-width:52px}
+#scrub{width:100%;accent-color:var(--fire);min-height:32px;margin-top:8px;border:0;background:none;padding:0}
+.time{font-family:var(--hd);font-size:18px}
+#marks{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+#marks button{min-height:36px;font-size:14px;border-color:var(--fire)}
+fieldset{border:1px solid var(--ln);border-radius:14px;margin:0 0 12px;padding:10px 12px}
+legend{font-weight:700;padding:0 6px}
+.ck{display:flex;align-items:center;gap:10px;min-height:44px}
+.ck input{width:22px;height:22px;min-height:0;accent-color:var(--fire)}
+#diag .chg{display:grid;gap:6px;margin:10px 0}
+.chgr{display:grid;grid-template-columns:8em minmax(0,1fr);gap:8px;align-items:center;background:var(--pn2);border-radius:10px;padding:8px 10px}
+.up{color:var(--fire2);font-weight:700}.dn{color:var(--ice);font-weight:700}
+</style>
+<section id="p-clipe" role="tabpanel" aria-labelledby="t-clipe" class="hide">
+ <div class="clipg">
+  <div class="card">
+   <h2>Clipe do treinamento</h2>
+   <label class="drop" id="drop">
+    <input id="vf" type="file" accept="video/*">
+    <b>Escolher vídeo da galeria</b>
+    <span class="small">O vídeo fica só no seu celular. Nada é enviado.</span>
+   </label>
+   <div id="pl" class="hide">
+    <video id="vid" playsinline preload="metadata"></video>
+    <input id="scrub" type="range" min="0" max="1000" value="0" aria-label="Posição do vídeo">
+    <div class="ctl">
+     <span class="time" id="tm">0:00,0 / 0:00</span>
+    </div>
+    <div class="ctl">
+     <button data-j="-5">−5s</button><button data-j="-0.1">−0,1s</button>
+     <button id="pp" class="hot">Play</button>
+     <button data-j="0.1">+0,1s</button><button data-j="5">+5s</button>
+    </div>
+    <div class="ctl seg" id="spd">
+     <button data-r="0.25">0.25x</button><button data-r="0.5">0.5x</button><button data-r="1" aria-pressed="true">1x</button>
+     <button id="mk" class="hot">Marcar erro aqui</button>
+    </div>
+    <div id="marks"></div>
+   </div>
+  </div>
+
+  <div class="card">
+   <h2>O que acontece no clipe?</h2>
+   <fieldset><legend>Problema</legend>
+    <label class="ck"><input type="checkbox" id="s-passa">A mira passa da cabeça</label>
+    <label class="ck"><input type="checkbox" id="s-pesa">A mira pesa e não sobe</label>
+    <label class="ck"><input type="checkbox" id="s-perto">Capa falha de perto</label>
+    <label class="ck"><input type="checkbox" id="s-media">Capa falha na média distância</label>
+    <label class="ck"><input type="checkbox" id="s-botao">O botão de atirar atrapalha</label>
+    <label class="ck"><input type="checkbox" id="s-fps">O jogo trava ou cai o FPS</label>
+   </fieldset>
+   <fieldset><legend>Distância</legend>
+    <label class="ck"><input type="checkbox" id="d-curta">Curta</label>
+    <label class="ck"><input type="checkbox" id="d-media">Média</label>
+    <label class="ck"><input type="checkbox" id="d-aberta">Mira aberta (2x, 4x)</label>
+   </fieldset>
+   <button id="go" class="hot" style="width:100%">Analisar clipe e gerar ajuste</button>
+   <div id="diag" style="margin-top:14px"></div>
+  </div>
+ </div>
+</section>
+
+<style>
+.pg{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+@media(min-width:900px){.pg{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+#presets{display:grid;gap:8px}
+.pre{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--pn2);border:1px solid var(--ln);border-radius:14px;padding:12px}
+.pre[aria-current=true]{border-color:var(--fire)}
+.pre b{display:block}
+.pre span{font-size:14px;color:var(--mut)}
+.cmp{display:grid;gap:10px}
+.cr{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3.4em;gap:10px;align-items:center}
+.cr .bars{display:grid;gap:3px}
+.cr .bars i{display:block;height:8px;border-radius:99px}
+.cr .bars i:first-child{background:#6c4a52}
+.cr .bars i:last-child{background:var(--fire)}
+.cr .d{font-family:var(--hd);text-align:right}
+.leg{display:flex;gap:14px;font-size:13px;color:var(--mut);margin-bottom:8px}
+.leg i{display:inline-block;width:14px;height:8px;border-radius:99px;margin-right:6px}
+</style>
+<section id="p-presets" role="tabpanel" aria-labelledby="t-presets" class="hide">
+ <div class="pg">
+  <div class="card">
+   <h2>Presets de estilo</h2>
+   <p class="mut" style="margin-top:0">Cada preset é aplicado em cima da base do seu aparelho. Estilos de exemplo inspirados no que a comunidade usa.</p>
+   <div id="presets"></div>
+  </div>
+  <div class="card">
+   <h2>Antes x Nova</h2>
+   <p class="mut" style="margin-top:0" id="cmpHint">Salve a sensi que você usa hoje como "Antes". Depois teste a nova no treinamento e compare.</p>
+   <div class="leg"><span><i style="background:#6c4a52"></i>Antes</span><span><i style="background:var(--fire)"></i>Nova (atual)</span></div>
+   <div class="cmp" id="cmp"></div>
+   <div class="acts">
+    <button id="c-save">Salvar atual como "Antes"</button>
+    <button id="c-rest" class="hot">Restaurar "Antes"</button>
+    <button id="c-del" class="ghost">Apagar "Antes"</button>
+   </div>
+  </div>
+ </div>
+</section>
+
+<style>
+#favs{display:grid;gap:8px}
+.fav{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--pn2);border:1px solid var(--ln);border-radius:14px;padding:12px}
+.fav .b{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.fav p{margin:2px 0 0;font-size:14px;color:var(--mut)}
+.nm{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.nm input{flex:1 1 220px}
+</style>
+<section id="p-salvos" role="tabpanel" aria-labelledby="t-salvos" class="hide">
+ <div class="card">
+  <h2>Favoritos</h2>
+  <p class="mut" style="margin-top:0">Ficam salvos só neste navegador.</p>
+  <div class="nm"><input id="fn" type="text" maxlength="40" placeholder="Nome (ex.: Sensi da ranqueada)" aria-label="Nome do favorito"><button id="fsave" class="hot">Salvar atual</button></div>
+  <div id="favs"></div>
+ </div>
+</section>
+
+</div></main>
+
+<style>
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:9;background:#1d0e11ee;border-top:1px solid var(--ln);padding-top:10px;padding-bottom:calc(10px + env(safe-area-inset-bottom,0px));backdrop-filter:blur(6px)}
+.bar .wrap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.bar button{width:100%;padding:0 8px;font-size:15px}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(80px + env(safe-area-inset-bottom,0px));z-index:10;background:var(--ink);color:#1b0805;padding:10px 16px;border-radius:12px;font-weight:600;max-width:calc(100% - 32px);opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.on{opacity:1}
+#cpbox{position:fixed;inset:auto 16px calc(90px + env(safe-area-inset-bottom,0px));z-index:11;background:var(--pn);border:1px solid var(--fire);border-radius:14px;padding:12px}
+#cpbox textarea{width:100%;height:180px;font:14px/1.4 Figtree,sans-serif;background:var(--pn2);color:var(--ink);border:1px solid var(--ln);border-radius:10px;padding:8px}
+</style>
+<div class="bar band"><div class="wrap">
+ <button id="b-copy" class="hot">Copiar tudo</button>
+ <button id="b-reset">Resetar</button>
+ <button id="b-fav">Favoritar</button>
+</div></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="cpbox" class="hide"><p style="margin:0 0 6px;font-weight:600">Copie o texto abaixo:</p><textarea id="cpt" readonly></textarea><button id="cpx" style="margin-top:8px">Fechar</button></div>
+
+<script>
+{
+/* ================= DADOS ================= */
+// [marca, modelo, tela (pol.), taxa (Hz), desempenho 1-3, toque (Hz, opcional), nota]
+const D=[
+ ['Poco','Poco X8 Pro',6.59,120,3,480,'Toque instantâneo de 2560 Hz só com o Game Turbo ligado'],
+ ['Poco','Poco X7 Pro',6.67,120,3],['Poco','Poco X7',6.67,120,2],['Poco','Poco X6 Pro',6.67,120,3],
+ ['Poco','Poco F7',6.83,120,3],['Poco','Poco F6',6.67,120,3],['Poco','Poco M6 Pro',6.67,120,2],
+ ['Poco','Poco C75',6.88,120,1],['Poco','Poco C65',6.74,90,1],
+ ['Xiaomi','Xiaomi 15',6.36,120,3],['Xiaomi','Xiaomi 14T Pro',6.67,144,3],['Xiaomi','Xiaomi 14T',6.67,144,3],['Xiaomi','Xiaomi 13T',6.67,144,3],
+ ['Redmi','Redmi Note 14 Pro 5G',6.67,120,2],['Redmi','Redmi Note 14',6.67,120,2],['Redmi','Redmi Note 13',6.67,120,2],
+ ['Redmi','Redmi Note 12',6.67,120,2],['Redmi','Redmi 14C',6.88,120,1],['Redmi','Redmi 13C',6.74,90,1],['Redmi','Redmi A3',6.71,90,1],
+ ['Samsung','Galaxy S25 Ultra',6.9,120,3],['Samsung','Galaxy S24',6.2,120,3],['Samsung','Galaxy S24 FE',6.7,120,3],['Samsung','Galaxy S23',6.1,120,3],
+ ['Samsung','Galaxy A56',6.7,120,2],['Samsung','Galaxy A55',6.6,120,2],['Samsung','Galaxy A35',6.6,120,2],['Samsung','Galaxy A25',6.5,120,2],
+ ['Samsung','Galaxy A16',6.7,90,1],['Samsung','Galaxy A15',6.5,90,1],['Samsung','Galaxy A06',6.7,60,1],['Samsung','Galaxy A05s',6.7,90,1],
+ ['Motorola','Motorola Edge 50 Fusion',6.7,144,2],['Motorola','Moto G85',6.67,120,2],['Motorola','Moto G84',6.55,120,2],['Motorola','Moto G54',6.5,120,2],
+ ['Motorola','Moto G34',6.5,120,1],['Motorola','Moto G24',6.56,90,1],['Motorola','Moto G05',6.67,90,1],
+ ['Realme','Realme GT 6',6.78,120,3],['Realme','Realme 12 Pro+',6.7,120,2],['Realme','Realme C67',6.72,90,1],['Realme','Realme C55',6.72,90,1],['Realme','Realme Note 50',6.74,90,1],
+ ['Asus','ROG Phone 9',6.78,165,3,720],['Asus','ROG Phone 8',6.78,165,3,720],['Asus','Zenfone 11 Ultra',6.78,144,3],
+ ['iPhone','iPhone 17 Pro Max',6.9,120,3],['iPhone','iPhone 17',6.3,120,3],['iPhone','iPhone 16 Pro Max',6.9,120,3],['iPhone','iPhone 16',6.1,60,3],
+ ['iPhone','iPhone 15 Pro Max',6.7,120,3],['iPhone','iPhone 15',6.1,60,3],['iPhone','iPhone 14',6.1,60,2],['iPhone','iPhone 13',6.1,60,2],
+ ['iPhone','iPhone 12',6.1,60,2],['iPhone','iPhone 11',6.1,60,2],['iPhone','iPhone XR',6.1,60,1],
+ ['Infinix','Infinix Note 40',6.78,120,2],['Infinix','Infinix Hot 50',6.78,120,1],['Infinix','Infinix Hot 40i',6.56,90,1]
+].map(r=>({b:r[0],n:r[1],s:r[2],hz:r[3],p:r[4],t:r[5]||0,x:r[6]||'',id:r[1].toLowerCase().replace(/[^a-z0-9]+/g,'-')}));
+const BRANDS=['Todas','Xiaomi','Poco','Redmi','Samsung','Motorola','Realme','Asus','iPhone','Infinix'];
+const K=[['geral','Geral'],['rd','Ponto vermelho'],['x2','Mira 2x'],['x4','Mira 4x'],['awm','Mira AWM'],['olh','Olhadinha']];
+const PRE=[
+ {id:'leve',n:'Puxada leve e rápida',d:'Mira mais solta para subir capa de perto. Para quem puxa curto.',a:{geral:10,rd:10,x2:6,x4:4,olh:10},btn:-3},
+ {id:'ctrl',n:'Controle e precisão',d:'Mira mais firme na média distância. Para quem puxa forte.',a:{geral:-10,rd:-10,x2:-8,x4:-10,awm:-5},btn:3},
+ {id:'mov',n:'Movimentação',d:'Câmera rápida para virar e olhar em volta, mira quase igual.',a:{geral:6,olh:25},btn:0},
+ {id:'sniper',n:'Sniper',d:'4x e AWM mais calmas para tiro de longe.',a:{x4:-12,awm:-15},btn:0}
+];
+const LS='sagazSensi.v1';
+const $=i=>document.getElementById(i);
+const cl=(v,a,b)=>Math.max(a,Math.min(b,Math.round(v)));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const tier=p=>['','Fraco','Médio','Forte'][p];
+
+/* ================= ESTADO ================= */
+let S={dev:'poco-x8-pro',man:null,f:2,cfg:null,pre:null,before:null,favs:[],brand:'Todas',sym:{}};
+const save=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
+const dev=()=>S.dev==='manual'&&S.man?S.man:(D.find(d=>d.id===S.dev)||D[0]);
+
+/* ================= MOTOR DA SENSI ================= */
+function base(d,f){
+ const t=d.t||[0,180,240,360][d.p];
+ let g=172+(d.s-6.5)*14+(d.p===1?8:d.p===3?-4:0)+(d.hz<=60?6:d.hz>=120?-2:0)+(t>=360?-3:0)+(d.b==='iPhone'?-6:0);
+ g=cl(g,100,200);
+ const btn=cl(55+(6.6-d.s)*12,45,70);
+ return {geral:g,rd:cl(g+8,0,200),x2:cl(g-6,0,200),x4:cl(g-22,0,200),awm:cl(g*0.48+(d.p===1?6:0),0,200),olh:cl(g-12,0,200),
+  btn:f===2?btn:f===3?btn-5:btn-7,up:f===2?0:f===3?85:80,tp:65};
+}
+function withPre(b,p){
+ const c={...b};if(!p)return c;
+ for(const k in p.a)c[k]=cl(c[k]+p.a[k],0,200);
+ c.btn=cl(c.btn+p.btn,30,200);return c;
+}
+function posTip(f){
+ return f===2?'Botão de atirar à direita, um pouco acima do meio da altura, uns dois dedos longe da borda. O polegar alcança sem esticar e não cobre a área onde você arrasta a mira.'
+ :f===3?'Ligue o botão de tiro superior no canto de cima à esquerda, para o indicador esquerdo. O polegar direito fica só para mirar.'
+ :'Tiro superior no canto de cima à esquerda (indicador esquerdo). Pular e agachar em cima à direita (indicador direito). Polegares só andam e miram.';
+}
+function inGame(d,c){
+ const g=d.p===1?'Suave':d.p===2?'Suave ou Padrão':'Padrão (Ultra só se ficar sem travar)';
+ return [
+  `<b>Gráficos:</b> ${g}. <b>FPS:</b> o mais alto que aparecer. Sombras desligadas.`,
+  `<b>Controles → HUD Personalizado:</b> botão de atirar em ${c.btn}%, transparência ${c.tp}%${S.f>2?`, tiro superior em ${c.up}%`:''}.`,
+  `<b>Ajuste Inteligente do HUD:</b> pode testar ligado. Ele aprende onde você toca e reposiciona os botões.`,
+  `<b>Sensibilidade:</b> coloque os seis valores acima e jogue uns 5 minutos no treinamento antes de mexer de novo.`
+ ];
+}
+function outGame(d){
+ const N=(t,txt)=>`${txt}${t?` <span class="tag${t==='no'?' no':''}">${t==='no'?'não muda a mira':t}</span>`:''}`;
+ if(d.b==='iPhone')return [
+  d.hz>60?'<b>Modo Pouca Energia desligado</b> (Ajustes → Bateria). Ligado, ele prende a tela em 60 Hz.':'<b>Modo Pouca Energia desligado</b> (Ajustes → Bateria). Ligado, ele corta desempenho.',
+  d.hz>60?'<b>Acessibilidade → Movimento → Limitar Taxa de Quadros:</b> desligado, para usar os 120 Hz.':'',
+  '<b>Modo Jogo</b> do iOS liga sozinho quando o jogo abre (iOS 18 ou mais novo). Mantenha o sistema atualizado.',
+  '<b>Foco Não Perturbe</b> ligado, para notificação não cobrir o botão.',
+  '<b>Tela limpa</b> e, se o dedo prender ou suar, película fosca ou dedeira de jogo.',
+  '<b>Bateria acima de 30%</b> e sem carregar jogando se esquentar. Calor derruba o FPS.'
+ ].filter(Boolean);
+ const mode={Xiaomi:'Game Turbo (Segurança → Game Turbo): adicione o Free Fire e ligue o modo desempenho.',Poco:'Game Turbo (Segurança → Game Turbo): adicione o Free Fire e ligue o modo desempenho.',Redmi:'Game Turbo (Segurança → Game Turbo): adicione o Free Fire e ligue o modo desempenho.',
+  Samsung:'Game Booster (Game Launcher): prioridade de desempenho e bloqueio de notificações.',Motorola:'Moto Gametime: ligue ao abrir o jogo e bloqueie notificações.',
+  Realme:'Assistente de Jogos: modo GT ou desempenho, se o seu modelo tiver.',Asus:'Armoury Crate / Game Genie: perfil de desempenho para o Free Fire.',
+  Infinix:'XArena / Modo Jogo: ligue para o Free Fire.',Manual:'Modo jogo da sua marca: ligue para o Free Fire.'}[d.b]||'Modo jogo da sua marca: ligue para o Free Fire.';
+ return [
+  d.hz>60?`<b>Taxa de atualização:</b> Tela → a máxima (${d.hz} Hz).`:'',
+  `<b>${mode.split(':')[0]}:</b>${mode.slice(mode.indexOf(':')+1)}${d.x?` <b>${esc(d.x)}.</b>`:''}`,
+  N('no','<b>Opções do desenvolvedor → escalas de animação</b> (janela, transição e duração) em 0,5x. Para ativar: Sobre o telefone → toque 7 vezes no número da versão. Deixa os menus mais rápidos.'),
+  N('no','<b>Velocidade do ponteiro:</b> só mexe no mouse. Não muda o toque na tela; pode deixar no padrão.'),
+  N('avançado','<b>Menor largura (DPI):</b> muda o tamanho de tudo no celular. Se mexer, baixe a Geral uns 5 a 10 pontos. Se você é iniciante, não mexa.'),
+  '<b>Economia de bateria desligada</b> e apps fechados antes de jogar.',
+  '<b>Bateria acima de 30%</b> e sem carregar jogando se esquentar. Calor derruba o FPS.',
+  '<b>Tela limpa</b> e, se o dedo prender ou suar, película fosca ou dedeira de jogo.'
+ ].filter(Boolean);
+}
+
+/* ================= TELA: APARELHO ================= */
+function drawBrands(){
+ $('brands').innerHTML=BRANDS.map(b=>`<button aria-pressed="${S.brand===b}" data-b="${b}">${b}</button>`).join('');
+}
+function drawList(){
+ const q=$('q').value.trim().toLowerCase();
+ const L=D.filter(d=>(S.brand==='Todas'||d.b===S.brand)&&(!q||(d.n+' '+d.b).toLowerCase().includes(q)));
+ $('list').innerHTML=L.length?L.map(d=>`<button data-id="${d.id}" aria-current="${S.dev===d.id}">${esc(d.n)}<span>${String(d.s).replace('.',',')}" · ${d.hz} Hz</span></button>`).join('')
+  :'<p class="mut" style="margin:6px 0">Nenhum modelo. Tente outro nome ou use o perfil manual.</p>';
+}
+function selectDev(id,keep){
+ S.dev=id;S.pre=null;
+ if(!keep)S.cfg=base(dev(),S.f);
+ save();drawList();drawRes();drawPre();drawCmp();
+}
+function drawSens(){
+ const d=dev(),b=base(d,S.f);
+ $('sens').innerHTML=K.map(([k,l])=>`<div class="sv"><span class="lb">${l}</span><div class="tr"><i style="width:${S.cfg[k]/2}%"></i><b style="left:calc(${b[k]/2}% - 1px)"></b></div><div class="st" data-k="${k}"><button aria-label="Diminuir ${l}">−</button><output>${S.cfg[k]}</output><button aria-label="Aumentar ${l}">+</button></div></div>`).join('');
+ document.querySelectorAll('.st[data-k=btn] output').forEach(o=>o.textContent=S.cfg.btn+'%');
+ document.querySelectorAll('.st[data-k=up] output').forEach(o=>o.textContent=S.cfg.up+'%');
+ document.querySelectorAll('.st[data-k=tp] output').forEach(o=>o.textContent=S.cfg.tp+'%');
+ $('upRow').classList.toggle('hide',S.f===2);
+ drawHud();
+}
+function drawHud(){
+ const c=S.cfg,op=(0.25+c.tp/100*0.75).toFixed(2);
+ const r=12+c.btn*0.24,ru=10+c.up*0.2;
+ const F=S.f;
+ let s=`<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb27a"/><stop offset="1" stop-color="#7a3b4a"/></linearGradient><linearGradient id="gr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a3a2a"/><stop offset="1" stop-color="#2a1a14"/></linearGradient></defs>
+ <rect x="4" y="6" width="392" height="184" rx="28" fill="#0d0708" stroke="#4a2c33" stroke-width="3"/>
+ <rect x="22" y="18" width="356" height="160" rx="14" fill="url(#sky)"/>
+ <path d="M22 112 Q120 96 210 108 T378 102 V164 Q378 178 364 178 H36 Q22 178 22 164Z" fill="url(#gr)"/>
+ <path d="M60 112 l26-30 22 26z M300 106 l30-38 26 34z" fill="#3a2430" opacity=".7"/>
+ <g transform="translate(226 70)"><ellipse cx="0" cy="62" rx="16" ry="4" fill="#000" opacity=".35"/><rect x="-9" y="14" width="18" height="34" rx="6" fill="#2a3a4a"/><rect x="-9" y="14" width="9" height="34" rx="5" fill="#3d5266"/><rect x="-7" y="46" width="5" height="16" fill="#1d2833"/><rect x="2" y="46" width="5" height="16" fill="#1d2833"/><circle cx="0" cy="6" r="8" fill="#e8c8a8"/><circle cx="-3" cy="4" r="8" fill="#f3dcc2" opacity=".5"/></g>
+ <circle cx="226" cy="76" r="3" fill="#ff2a1a"/><circle cx="226" cy="76" r="9" fill="none" stroke="#ff2a1a" stroke-width="1.5" opacity=".8"/>
+ <text x="238" y="72" font-size="10" fill="#fff" font-family="Figtree,sans-serif">cabeça</text>
+ <g opacity="${op}"><circle cx="78" cy="138" r="30" fill="#ffffff22" stroke="#fff" stroke-width="2"/><circle cx="84" cy="132" r="12" fill="#fff"/></g>
+ <text x="78" y="176" text-anchor="middle" font-size="10" fill="#fff" font-family="Figtree,sans-serif">andar</text>
+ <g opacity="${op}"><circle cx="322" cy="112" r="${r.toFixed(1)}" fill="#ff4f2b" stroke="#fff" stroke-width="2"/><path d="M${322-r*.35} 112 h${r*.7} M322 ${112-r*.35} v${r*.7}" stroke="#fff" stroke-width="2.5"/></g>
+ <text x="322" y="${(112+r+12).toFixed(1)}" text-anchor="middle" font-size="10" fill="#fff" font-family="Figtree,sans-serif">atirar ${c.btn}%</text>
+ <path d="M246 150 q34 -18 50 -60" fill="none" stroke="#7cc8ff" stroke-width="2" stroke-dasharray="4 4"/>
+ <text x="246" y="166" font-size="10" fill="#7cc8ff" font-family="Figtree,sans-serif">arrastar a mira</text>`;
+ if(F>2)s+=`<g opacity="${op}"><circle cx="62" cy="54" r="${ru.toFixed(1)}" fill="#ff4f2b" stroke="#fff" stroke-width="2"/></g><text x="${(62+ru+6).toFixed(1)}" y="50" font-size="10" fill="#fff" font-family="Figtree,sans-serif">tiro de cima ${c.up}%</text>`;
+ if(F>3)s+=`<g opacity="${op}"><circle cx="316" cy="40" r="13" fill="#ffffff33" stroke="#fff" stroke-width="2"/><circle cx="352" cy="58" r="13" fill="#ffffff33" stroke="#fff" stroke-width="2"/></g><text x="300" y="68" font-size="9" fill="#fff" font-family="Figtree,sans-serif" text-anchor="end">pular · agachar</text>`;
+ $('hud').innerHTML=s;
+}
+function drawRes(){
+ const d=dev();
+ $('r-brand').textContent=d.b==='Manual'?'Perfil manual':d.b;
+ $('r-name').textContent=d.n;
+ const sp=[`${String(d.s).replace('.',',')}"`,`${d.hz} Hz`,d.t?`toque ${d.t} Hz`:'',`desempenho ${tier(d.p).toLowerCase()}`].filter(Boolean);
+ $('r-spec').innerHTML=sp.map(x=>`<span>${esc(x)}</span>`).join('');
+ document.querySelectorAll('#fingers button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.f===S.f));
+ $('r-preset').textContent=S.pre?'· preset: '+PRE.find(p=>p.id===S.pre).n:'';
+ $('r-pos').textContent=posTip(S.f);
+ $('r-in').innerHTML=inGame(d,S.cfg).map(x=>`<li>${x}</li>`).join('');
+ $('r-out').innerHTML=outGame(d).map(x=>`<li>${x}</li>`).join('');
+ drawSens();
+}
+
+/* ================= TELA: PRESETS E COMPARAÇÃO ================= */
+function drawPre(){
+ $('presets').innerHTML=PRE.map(p=>{
+  const ch=Object.entries(p.a).map(([k,v])=>`${K.find(x=>x[0]===k)[1]} ${v>0?'+':''}${v}`).join(', ')+(p.btn?`, botão ${p.btn>0?'+':''}${p.btn}%`:'');
+  return `<div class="pre" aria-current="${S.pre===p.id}"><div><b>${p.n}</b><span>${p.d}</span><br><span class="small">${ch}</span></div><button data-p="${p.id}" class="${S.pre===p.id?'':'hot'}">${S.pre===p.id?'Tirar':'Testar'}</button></div>`;
+ }).join('');
+}
+function drawCmp(){
+ const B=S.before,C=S.cfg;
+ $('cmpHint').textContent=B?`"Antes" salvo: ${B.dev}${B.pre?' · '+B.pre:''}.`:'Salve a sensi que você usa hoje como "Antes". Depois teste a nova no treinamento e compare.';
+ const rows=[...K,['btn','Botão de atirar']];
+ $('cmp').innerHTML=rows.map(([k,l])=>{
+  const a=B?B.cfg[k]:null,n=C[k],mx=k==='btn'?100:200,dl=a==null?'':n-a;
+  return `<div class="cr"><span style="font-size:14px">${l}</span><div class="bars"><i style="width:${a==null?0:Math.min(100,a/mx*100)}%"></i><i style="width:${Math.min(100,n/mx*100)}%"></i></div><span class="d ${dl>0?'up':dl<0?'dn':''}">${a==null?n:(dl>0?'+':'')+dl}</span></div>`;
+ }).join('');
+ $('c-rest').disabled=!B;$('c-del').disabled=!B;
+}
+function saveBefore(){
+ S.before={cfg:{...S.cfg},f:S.f,dev:dev().n,pre:S.pre?PRE.find(p=>p.id===S.pre).n:''};
+ save();drawCmp();toast('Configuração salva como "Antes".');
+}
+
+/* ================= TELA: FAVORITOS ================= */
+function drawFavs(){
+ $('favs').innerHTML=S.favs.length?S.favs.map((f,i)=>`<div class="fav"><div><b>${esc(f.nome)}</b><p>${esc(f.dev)} · ${f.f} dedos · Geral ${f.cfg.geral} · PV ${f.cfg.rd} · botão ${f.cfg.btn}% · ${esc(f.data)}</p></div><div class="b"><button data-l="${i}" class="hot">Usar</button><button data-x="${i}" class="ghost" aria-label="Apagar ${esc(f.nome)}">Apagar</button></div></div>`).join('')
+  :'<p class="mut">Nenhum favorito ainda. Toque em "Favoritar" na barra de baixo ou salve aqui.</p>';
+}
+function addFav(nome){
+ const d=dev(),dt=new Date();
+ S.favs.unshift({nome:nome||(d.n+(S.pre?' · '+PRE.find(p=>p.id===S.pre).n:'')),dev:d.n,devId:S.dev,man:S.dev==='manual'?S.man:null,f:S.f,pre:S.pre,cfg:{...S.cfg},
+  data:dt.toLocaleDateString('pt-BR')+' '+dt.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})});
+ S.favs=S.favs.slice(0,30);save();drawFavs();toast('Salvo nos favoritos.');
+}
+
+/* ================= ANÁLISE DE CLIPE ================= */
+/* Integração futura com IA de análise de vídeo:
+   coloque a URL da sua API em IA.url. Ela recebe o vídeo e o contexto (sintomas, distâncias,
+   momentos marcados e sensi atual) e deve devolver JSON no formato:
+   { "diag": ["texto"], "a": {"geral":-5,"rd":-4}, "btn": 3, "pos": "texto", "treino": ["passo"] }
+   Sem URL, o app usa as regras locais abaixo. */
+const IA={url:'',async analisar(file,ctx){
+ if(!this.url||!file)return null;
+ const fd=new FormData();fd.append('video',file);fd.append('contexto',JSON.stringify(ctx));
+ const r=await fetch(this.url,{method:'POST',body:fd});
+ if(!r.ok)throw new Error('API '+r.status);
+ return r.json();
+}};
+let vfile=null,marks=[];
+const fmt=t=>{t=Math.max(0,t||0);const m=Math.floor(t/60),s=t-m*60;return m+':'+(s<10?'0':'')+s.toFixed(1).replace('.',',')};
+const fmtS=t=>{t=Math.max(0,t||0);const m=Math.floor(t/60),s=Math.floor(t-m*60);return m+':'+(s<10?'0':'')+s};
+function drawMarks(){
+ $('marks').innerHTML=marks.map((t,i)=>`<button data-m="${i}" title="Ir para o erro">Erro ${i+1} · ${fmt(t)} ×</button>`).join('');
+}
+function regras(ctx){
+ const a={},add=(k,v)=>a[k]=(a[k]||0)+v,diag=[],treino=[];let btn=0,pos='';
+ const dc=ctx.dist,nenhuma=!dc.curta&&!dc.media&&!dc.aberta,sy=ctx.sym;
+ if(sy.passa){
+  if(dc.curta||nenhuma){add('geral',-6);add('rd',-8)}
+  if(dc.media){add('rd',-6);add('x2',-6)}
+  if(dc.aberta){add('x2',-4);add('x4',-8)}
+  diag.push('<b>A mira passa da cabeça:</b> o puxão está forte demais para o seu toque. Baixar um pouco faz a mira parar no alvo.');
+  treino.push('Boneco parado: puxe só até a cabeça, 20 vezes em cada distância marcada. Se ainda passar, baixe mais 4.');
+ }
+ if(sy.pesa){
+  if(dc.curta||nenhuma){add('geral',6);add('rd',8)}
+  if(dc.media){add('rd',6);add('x2',6)}
+  if(dc.aberta){add('x2',4);add('x4',8)}
+  diag.push('<b>A mira pesa e não sobe:</b> falta velocidade. Subir um pouco ajuda a mira chegar na cabeça sem esforço.');
+  treino.push('Comece mirando no peito e faça um puxão curto para cima. Repita 20 vezes. Se ainda pesar, suba mais 4.');
+ }
+ if(sy.passa&&sy.pesa)diag.push('<b>Você marcou que passa e que pesa.</b> Isso costuma ser puxada diferente a cada tiro. Treine repetir o mesmo movimento antes de mexer muito na sensi.');
+ if(sy.perto){add('geral',3);add('rd',4);btn+=3;
+  diag.push('<b>Capa falha de perto:</b> de perto o inimigo se mexe rápido na tela. Um pouco mais de velocidade e um botão mais fácil de achar ajudam.');
+  treino.push('Boneco que anda, a 3 a 5 metros: pulo + capa, 3 séries de 10.');}
+ if(sy.media){add('rd',-3);add('x2',-3);
+  diag.push('<b>Capa falha na média:</b> a cabeça fica pequena e pede controle, não velocidade.');
+  treino.push('Média distância: rajadas de 2 a 3 tiros, soltando o botão entre elas. 3 séries de 10.');}
+ if(sy.botao){btn+=S.cfg.btn<55?8:5;pos='Arraste o botão de atirar um pouco para cima e para dentro da tela, onde o polegar já descansa, longe do agachar.';
+  diag.push('<b>O botão atrapalha:</b> o dedo erra ou escorrega. Botão maior e mais perto do polegar resolvem mais que sensi.');
+  treino.push('Depois de mudar o botão, jogue 2 minutos só atirando e andando para o dedo acostumar.');}
+ if(sy.fps){
+  diag.push('<b>Travou ou caiu FPS:</b> nenhuma sensi resolve isso. Arrume o celular primeiro.');
+  treino.push('Gráficos em Suave, FPS no máximo que aparecer, modo jogo da marca ligado, apps fechados e celular frio. Grave outro clipe depois.');}
+ if(ctx.marks.length)diag.push(`Você marcou <b>${ctx.marks.length} erro${ctx.marks.length>1?'s':''}</b> (${ctx.marks.map(fmt).join(', ')}).${ctx.marks.length>=3?' Como se repete, vale a pena aplicar o ajuste.':' Grave mais um clipe depois do ajuste para confirmar.'}`);
+ return {diag,a,btn,pos,treino};
+}
+function readCtx(){
+ const sym={},dist={};
+ ['passa','pesa','perto','media','botao','fps'].forEach(k=>sym[k]=$('s-'+k).checked);
+ ['curta','media','aberta'].forEach(k=>dist[k]=$('d-'+k).checked);
+ return {sym,dist,marks:[...marks],cfg:{...S.cfg},aparelho:dev().n,dedos:S.f};
+}
+let lastNew=null;
+async function analisar(){
+ const ctx=readCtx();
+ if(!Object.values(ctx.sym).some(Boolean)){$('diag').innerHTML='<p class="note">Marque pelo menos um problema que aparece no clipe.</p>';return}
+ let r=null;
+ try{r=await IA.analisar(vfile,ctx)}catch(e){r=null}
+ const fromIA=!!r;
+ if(!r)r=regras(ctx);
+ const n={...S.cfg};
+ for(const k in r.a)n[k]=cl(n[k]+r.a[k],0,200);
+ n.btn=cl(n.btn+(r.btn||0),30,200);
+ lastNew=n;
+ const rows=[...K,['btn','Botão de atirar']].filter(([k])=>n[k]!==S.cfg[k]).map(([k,l])=>{
+  const dl=n[k]-S.cfg[k],u=k==='btn'?'%':'';
+  return `<div class="chgr"><span>${l}</span><span>${S.cfg[k]}${u} → <b>${n[k]}${u}</b> <span class="${dl>0?'up':'dn'}">(${dl>0?'+':''}${dl})</span></span></div>`;
+ }).join('');
+ $('diag').innerHTML=`<h3 style="margin-top:0">Diagnóstico${fromIA?' (IA)':''}</h3>${r.diag.map(x=>`<p style="margin:6px 0">${x}</p>`).join('')}
+  <h3>Nova sugestão</h3><div class="chg">${rows||'<p class="mut" style="margin:0">Sem mudança na sensi. Foque no que está acima.</p>'}</div>
+  ${r.pos?`<p style="margin:6px 0"><b>Posição:</b> ${esc(r.pos)}</p>`:''}
+  <h3>O que testar no treinamento</h3><ol style="margin:0;padding-left:20px">${r.treino.map(x=>`<li style="margin:4px 0">${esc(x)}</li>`).join('')}</ol>
+  ${rows?'<button id="apply" class="hot" style="width:100%;margin-top:12px">Aplicar ajuste</button>':''}`;
+}
+
+/* ================= AÇÕES GERAIS ================= */
+let tt;
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2200)}
+function txt(){
+ const d=dev(),c=S.cfg;
+ return [`Sagaz Sensi · ${d.n} (${S.f} dedos)${S.pre?' · '+PRE.find(p=>p.id===S.pre).n:''}`,
+  ...K.map(([k,l])=>`${l}: ${c[k]}`),
+  `Botão de atirar: ${c.btn}% · transparência ${c.tp}%`+(S.f>2?` · tiro de cima ${c.up}%`:''),
+  `Posição: ${posTip(S.f)}`,'',
+  'No jogo:',...inGame(d,c).map(x=>'- '+x.replace(/<[^>]+>/g,'')),'',
+  'No celular:',...outGame(d).map(x=>'- '+x.replace(/<[^>]+>/g,'')),'',
+  'Base de partida: ajuste no modo treinamento.'].join('\n');
+}
+async function copyAll(){
+ const t=txt();
+ try{await navigator.clipboard.writeText(t);toast('Configuração copiada.')}
+ catch(e){$('cpt').value=t;$('cpbox').classList.remove('hide');$('cpt').focus();$('cpt').select()}
+}
+function step(k,dir){
+ const st=1;
+ const mx=k==='tp'?100:200,mn=k==='btn'||k==='up'?30:0;
+ S.cfg[k]=cl(S.cfg[k]+dir*st,mn,mx);save();drawSens();
+ if(k==='btn'||k==='up'||k==='tp')$('r-in').innerHTML=inGame(dev(),S.cfg).map(x=>`<li>${x}</li>`).join('');
+ drawCmp();
+}
+function tab(name){
+ if(!['aparelho','clipe','presets','salvos'].includes(name))name='aparelho';
+ document.querySelectorAll('[role=tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===name));
+ document.querySelectorAll('[role=tabpanel]').forEach(p=>p.classList.toggle('hide',p.id!=='p-'+name));
+ try{if(location.hash!=='#'+name)history.replaceState(null,'','#'+name)}catch(e){}
+}
+
+/* ================= EVENTOS ================= */
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.tab){tab(b.dataset.tab);return}
+ if(b.dataset.b){S.brand=b.dataset.b;drawBrands();drawList();save();return}
+ if(b.dataset.id){selectDev(b.dataset.id);if(innerWidth<900)$('res').scrollIntoView({behavior:'smooth'});return}
+ if(b.dataset.f){S.f=+b.dataset.f;S.cfg=withPre(base(dev(),S.f),PRE.find(p=>p.id===S.pre));save();drawRes();drawCmp();return}
+ const st=b.closest('.st');if(st){step(st.dataset.k,b.textContent==='+'?1:-1);return}
+ if(b.dataset.p){S.pre=S.pre===b.dataset.p?null:b.dataset.p;S.cfg=withPre(base(dev(),S.f),PRE.find(p=>p.id===S.pre));save();drawPre();drawRes();drawCmp();toast(S.pre?'Preset aplicado sobre a base do aparelho.':'Preset removido.');return}
+ if(b.dataset.j){const v=$('vid');v.pause();v.currentTime=Math.max(0,Math.min(v.duration||0,v.currentTime+ +b.dataset.j));return}
+ if(b.dataset.r){$('vid').playbackRate=+b.dataset.r;document.querySelectorAll('#spd [data-r]').forEach(x=>x.setAttribute('aria-pressed',x===b));return}
+ if(b.dataset.m!=null){const i=+b.dataset.m,v=$('vid');if(Math.abs(v.currentTime-marks[i])<0.05){marks.splice(i,1);drawMarks()}else{v.pause();v.currentTime=marks[i];toast('Toque de novo no mesmo erro para apagar.')}return}
+ if(b.dataset.l!=null){const f=S.favs[+b.dataset.l];if(f.man)S.man=f.man;S.dev=f.devId;S.f=f.f;S.pre=f.pre;S.cfg={...f.cfg};save();drawList();drawRes();drawPre();drawCmp();tab('aparelho');toast('Favorito carregado.');return}
+ if(b.dataset.x!=null){S.favs.splice(+b.dataset.x,1);save();drawFavs();return}
+ switch(b.id){
+  case 'b-copy':copyAll();break;
+  case 'cpx':$('cpbox').classList.add('hide');break;
+  case 'b-reset':S.pre=null;S.cfg=base(dev(),S.f);save();drawRes();drawPre();drawCmp();toast('Voltou ao padrão do aparelho.');break;
+  case 'b-fav':addFav('');break;
+  case 'fsave':addFav($('fn').value.trim());$('fn').value='';break;
+  case 'a-before':case 'c-save':saveBefore();break;
+  case 'a-clip':tab('clipe');break;
+  case 'c-rest':if(S.before){S.cfg={...S.before.cfg};S.f=S.before.f;save();drawRes();drawCmp();toast('"Antes" restaurado.')}break;
+  case 'c-del':S.before=null;save();drawCmp();break;
+  case 'm-go':{const s=parseFloat($('m-s').value)||6.6;S.man={b:$('m-os').value==='iPhone'?'iPhone':'Manual',n:'Meu celular',s:Math.max(4.5,Math.min(8.5,s)),hz:+$('m-hz').value,p:+$('m-p').value,t:0,x:'',id:'manual'};selectDev('manual');break}
+  case 'pp':{const v=$('vid');v.paused?v.play().catch(()=>{}):v.pause();break}
+  case 'mk':{const v=$('vid');v.pause();marks.push(v.currentTime);marks.sort((x,y)=>x-y);drawMarks();toast('Erro marcado em '+fmt(v.currentTime)+'.');break}
+  case 'go':analisar();break;
+  case 'apply':if(lastNew){if(!S.before)S.before={cfg:{...S.cfg},f:S.f,dev:dev().n,pre:S.pre?PRE.find(p=>p.id===S.pre).n:''};S.cfg={...lastNew};save();drawRes();drawCmp();toast('Ajuste aplicado. O anterior ficou como "Antes".')}break;
+ }
+});
+$('q').addEventListener('input',drawList);
+$('vf').addEventListener('change',e=>{
+ const f=e.target.files[0];if(!f)return;vfile=f;marks=[];drawMarks();
+ const v=$('vid');if(v.src)URL.revokeObjectURL(v.src);v.src=URL.createObjectURL(f);
+ $('pl').classList.remove('hide');$('drop').querySelector('b').textContent='Trocar vídeo';
+});
+{const v=$('vid');
+ const up=()=>{$('tm').textContent=fmt(v.currentTime)+' / '+fmtS(v.duration);if(v.duration)$('scrub').value=Math.round(v.currentTime/v.duration*1000);$('pp').textContent=v.paused?'Play':'Pausar'};
+ ['timeupdate','loadedmetadata','play','pause','seeked'].forEach(x=>v.addEventListener(x,up));
+ $('scrub').addEventListener('input',e=>{if(v.duration)v.currentTime=e.target.value/1000*v.duration});
+}
+document.addEventListener('change',e=>{if(e.target.matches('#p-clipe input[type=checkbox]')){S.sym[e.target.id]=e.target.checked;save()}});
+addEventListener('hashchange',()=>tab(location.hash.slice(1)));
+
+/* ================= INÍCIO ================= */
+function start(data){
+ let saved=null;
+ if(data&&data.S)saved=data.S;
+ else{try{saved=JSON.parse(localStorage.getItem(LS)||'null')}catch(e){}}
+ if(saved&&typeof saved==='object')S={...S,...saved};
+ if(S.dev==='manual'&&!S.man)S.dev='poco-x8-pro';
+ if(!S.cfg)S.cfg=base(dev(),S.f);
+ if(!Array.isArray(S.favs))S.favs=[];
+ for(const id in S.sym){const el=$(id);if(el)el.checked=!!S.sym[id]}
+ drawBrands();drawList();drawRes();drawPre();drawCmp();drawFavs();
+ tab(location.hash.slice(1));
+ window.claude?.hot?.snapshot?.(()=>({S}));
+}
+const h=window.claude?.hot;
+h?.ready?h.ready(start):start(h?.data??{});
+}
+</script>
+</body>
+</html>

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sagaz Sensi</title>
-<meta name="claude:search" content="Sagaz Sensi é um app escuro para celular que sugere sensibilidade de Free Fire (geral, ponto vermelho, 2x, 4x, AWM e olhadinha), tamanho e posição do botão de atirar e ajustes do celular por marca e modelo. Tem análise de clipe do treinamento com câmera lenta e marcação de erros, presets de estilo, comparação antes e depois e favoritos. Parece um gerador de sensi com prévia do HUD.">
+<meta name="claude:search" content="Sagaz Sensi é um app escuro para celular que parte da sua sensi atual ou de um nível baixo, médio ou alto e sugere sensibilidade de Free Fire (geral, ponto vermelho, 2x, 4x, AWM e olhadinha), tamanho e posição do botão de atirar e ajustes do celular por marca e modelo. Tem análise de clipe do treinamento com câmera lenta e marcação de erros, presets de estilo, comparação antes e depois e favoritos. Parece um gerador de sensi com prévia do HUD.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -129,6 +129,13 @@ ul.set li b{color:var(--ink)}
 .tag{font-size:12px;border-radius:99px;padding:1px 8px;margin-left:6px;vertical-align:middle;border:1px solid var(--ln);color:var(--mut)}
 .tag.no{border-color:#6b3a3a;color:#ffb3a3}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.lvl{display:grid;gap:6px;margin:10px 0}
+.lvl>span{font-weight:700}
+.mygrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0}
+.mygrid label{font-size:13px;color:var(--mut);display:grid;gap:4px}
+.mygrid input,#mb{width:100%}
+#meuBt{display:flex;gap:8px;align-items:center;margin:6px 0}
+#meuBt input{max-width:110px}
 </style>
   <div class="card" id="res">
    <div class="top">
@@ -139,6 +146,23 @@ ul.set li b{color:var(--ink)}
    </div>
    <div class="spec" id="r-spec"></div>
    <p class="note">Isto é uma <b>base de partida</b>. Cada pessoa tem um toque e um jeito de puxar. Mude um valor por vez e teste uns 5 minutos no modo treinamento antes de mudar outro. Não existe sensi "xitada": painel, regedit e APK modificado são hack e dão ban.</p>
+
+   <h3>Seu ponto de partida</h3>
+   <p class="small" style="margin:0">Se você já dá capa, escolha "Já tenho a minha" e digite a sua. O app só faz ajustes pequenos a partir dela.</p>
+   <div class="lvl"><span>Sensibilidade</span><div class="seg" id="lvl"><button data-lv="baixa">Baixa</button><button data-lv="media">Média</button><button data-lv="alta">Alta</button><button data-lv="minha">Já tenho a minha</button></div></div>
+   <div id="mine" class="hide">
+    <div class="mygrid">
+     <label>Geral<input id="my-geral" type="number" min="0" max="200" inputmode="numeric"></label>
+     <label>Ponto vermelho<input id="my-rd" type="number" min="0" max="200" inputmode="numeric"></label>
+     <label>Mira 2x<input id="my-x2" type="number" min="0" max="200" inputmode="numeric"></label>
+     <label>Mira 4x<input id="my-x4" type="number" min="0" max="200" inputmode="numeric"></label>
+     <label>Mira AWM<input id="my-awm" type="number" min="0" max="200" inputmode="numeric"></label>
+     <label>Olhadinha<input id="my-olh" type="number" min="0" max="200" inputmode="numeric"></label>
+    </div>
+    <button id="mine-go" class="hot">Usar minha sensi</button>
+   </div>
+   <div class="lvl"><span>Botão de atirar</span><div class="seg" id="bt"><button data-bt="p">Pequeno (42%)</button><button data-bt="m">Médio</button><button data-bt="g">Grande (68%)</button><button data-bt="meu">Meu valor</button></div></div>
+   <div id="meuBt" class="hide"><input id="mb" type="number" min="20" max="200" inputmode="numeric" aria-label="Tamanho do seu botão"><span>%</span><button id="mb-go" class="hot">Usar</button></div>
 
    <h3>Sensibilidade no jogo <span class="small" id="r-preset"></span></h3>
    <div class="sens" id="sens"></div>
@@ -231,7 +255,8 @@ legend{font-weight:700;padding:0 6px}
     <label class="ck"><input type="checkbox" id="d-media">Média</label>
     <label class="ck"><input type="checkbox" id="d-aberta">Mira aberta (2x, 4x)</label>
    </fieldset>
-   <button id="go" class="hot" style="width:100%">Analisar clipe e gerar ajuste</button>
+   <p class="small" style="margin:0 0 8px">O app não assiste o vídeo sozinho. Veja o clipe em câmera lenta, marque o que acontece e ele gera um ajuste pequeno a partir da sua sensi.</p>
+   <button id="go" class="hot" style="width:100%">Gerar ajuste pelo que eu marquei</button>
    <div id="diag" style="margin-top:14px"></div>
   </div>
  </div>
@@ -351,18 +376,25 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const tier=p=>['','Fraco','Médio','Forte'][p];
 
 /* ================= ESTADO ================= */
-let S={dev:'poco-x8-pro',man:null,f:2,cfg:null,pre:null,before:null,favs:[],brand:'Todas',sym:{}};
+let S={dev:'poco-x8-pro',man:null,f:2,cfg:null,pre:null,before:null,favs:[],brand:'Todas',sym:{},lvl:'media',bt:'m',mine:null,myBtn:42};
 const save=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
 const dev=()=>S.dev==='manual'&&S.man?S.man:(D.find(d=>d.id===S.dev)||D[0]);
 
 /* ================= MOTOR DA SENSI ================= */
+const BTN={p:42,g:68};
+function btnFor(d,f){
+ if(S.bt==='meu')return S.myBtn||42;
+ if(BTN[S.bt])return BTN[S.bt];
+ const b=cl(55+(6.6-d.s)*12,45,70);return f===2?b:f===3?b-5:b-7;
+}
 function base(d,f){
+ const ex={btn:btnFor(d,f),up:f===2?0:f===3?85:80,tp:65};
+ if(S.lvl==='minha'&&S.mine)return {...S.mine,...ex};
  const t=d.t||[0,180,240,360][d.p];
  let g=172+(d.s-6.5)*14+(d.p===1?8:d.p===3?-4:0)+(d.hz<=60?6:d.hz>=120?-2:0)+(t>=360?-3:0)+(d.b==='iPhone'?-6:0);
- g=cl(g,100,200);
- const btn=cl(55+(6.6-d.s)*12,45,70);
- return {geral:g,rd:cl(g+8,0,200),x2:cl(g-6,0,200),x4:cl(g-22,0,200),awm:cl(g*0.48+(d.p===1?6:0),0,200),olh:cl(g-12,0,200),
-  btn:f===2?btn:f===3?btn-5:btn-7,up:f===2?0:f===3?85:80,tp:65};
+ g+=({baixa:-25,alta:15})[S.lvl]||0;
+ g=cl(g,60,200);
+ return {geral:g,rd:cl(g+8,0,200),x2:cl(g-6,0,200),x4:cl(g-22,0,200),awm:cl(g*0.48+(d.p===1?6:0),0,200),olh:cl(g-12,0,200),...ex};
 }
 function withPre(b,p){
  const c={...b};if(!p)return c;
@@ -466,6 +498,12 @@ function drawRes(){
  $('r-pos').textContent=posTip(S.f);
  $('r-in').innerHTML=inGame(d,S.cfg).map(x=>`<li>${x}</li>`).join('');
  $('r-out').innerHTML=outGame(d).map(x=>`<li>${x}</li>`).join('');
+ document.querySelectorAll('#lvl button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lv===S.lvl));
+ document.querySelectorAll('#bt button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.bt===S.bt));
+ $('mine').classList.toggle('hide',S.lvl!=='minha');
+ $('meuBt').classList.toggle('hide',S.bt!=='meu');
+ const src=S.mine||S.cfg;K.forEach(([k])=>{const el=$('my-'+k);if(el&&document.activeElement!==el)el.value=src[k]});
+ if(document.activeElement!==$('mb'))$('mb').value=S.myBtn||S.cfg.btn;
  drawSens();
 }
 
@@ -525,34 +563,36 @@ function drawMarks(){
 function regras(ctx){
  const a={},add=(k,v)=>a[k]=(a[k]||0)+v,diag=[],treino=[];let btn=0,pos='';
  const dc=ctx.dist,nenhuma=!dc.curta&&!dc.media&&!dc.aberta,sy=ctx.sym;
+ if(S.lvl!=='minha')diag.push('<b>Dica:</b> se você já tinha uma sensi boa, coloque ela em "Já tenho a minha" na aba Aparelho. Aí o ajuste sai em cima da sua, e não da do app.');
  if(sy.passa){
-  if(dc.curta||nenhuma){add('geral',-6);add('rd',-8)}
-  if(dc.media){add('rd',-6);add('x2',-6)}
-  if(dc.aberta){add('x2',-4);add('x4',-8)}
-  diag.push('<b>A mira passa da cabeça:</b> o puxão está forte demais para o seu toque. Baixar um pouco faz a mira parar no alvo.');
-  treino.push('Boneco parado: puxe só até a cabeça, 20 vezes em cada distância marcada. Se ainda passar, baixe mais 4.');
+  if(dc.curta||nenhuma){add('geral',-4);add('rd',-4)}
+  if(dc.media){add('rd',-4);add('x2',-4)}
+  if(dc.aberta){add('x2',-3);add('x4',-5)}
+  diag.push('<b>A mira passa da cabeça:</b> o puxão está forte para o seu toque. Baixar um pouco faz a mira parar no alvo.');
+  treino.push('Boneco parado: puxe só até a cabeça, 20 vezes em cada distância. Se ainda passar, baixe mais 3.');
  }
  if(sy.pesa){
-  if(dc.curta||nenhuma){add('geral',6);add('rd',8)}
-  if(dc.media){add('rd',6);add('x2',6)}
-  if(dc.aberta){add('x2',4);add('x4',8)}
-  diag.push('<b>A mira pesa e não sobe:</b> falta velocidade. Subir um pouco ajuda a mira chegar na cabeça sem esforço.');
-  treino.push('Comece mirando no peito e faça um puxão curto para cima. Repita 20 vezes. Se ainda pesar, suba mais 4.');
+  if(dc.curta||nenhuma){add('geral',4);add('rd',4)}
+  if(dc.media){add('rd',4);add('x2',4)}
+  if(dc.aberta){add('x2',3);add('x4',5)}
+  diag.push('<b>A mira pesa e fica no peito:</b> falta um pouco de velocidade. Subir pouco ajuda a mira chegar na cabeça.');
+  treino.push('Mire no peito e faça um puxão curto pra cima, 20 vezes. Se ainda ficar no peito, suba mais 3. Se começar a passar, volte 2.');
  }
- if(sy.passa&&sy.pesa)diag.push('<b>Você marcou que passa e que pesa.</b> Isso costuma ser puxada diferente a cada tiro. Treine repetir o mesmo movimento antes de mexer muito na sensi.');
- if(sy.perto){add('geral',3);add('rd',4);btn+=3;
-  diag.push('<b>Capa falha de perto:</b> de perto o inimigo se mexe rápido na tela. Um pouco mais de velocidade e um botão mais fácil de achar ajudam.');
+ if(sy.passa&&sy.pesa)diag.push('<b>Você marcou que passa e que pesa.</b> Isso costuma ser puxada diferente a cada tiro. Treine repetir o mesmo movimento antes de mexer na sensi.');
+ if(sy.perto){add('rd',3);
+  diag.push('<b>Capa falha de perto:</b> o inimigo se mexe rápido na tela. Um pouco mais de ponto vermelho ajuda. Mantenha o tamanho de botão que você já acerta.');
   treino.push('Boneco que anda, a 3 a 5 metros: pulo + capa, 3 séries de 10.');}
- if(sy.media){add('rd',-3);add('x2',-3);
+ if(sy.media){add('rd',-2);add('x2',-2);
   diag.push('<b>Capa falha na média:</b> a cabeça fica pequena e pede controle, não velocidade.');
   treino.push('Média distância: rajadas de 2 a 3 tiros, soltando o botão entre elas. 3 séries de 10.');}
- if(sy.botao){btn+=S.cfg.btn<55?8:5;pos='Arraste o botão de atirar um pouco para cima e para dentro da tela, onde o polegar já descansa, longe do agachar.';
-  diag.push('<b>O botão atrapalha:</b> o dedo erra ou escorrega. Botão maior e mais perto do polegar resolvem mais que sensi.');
-  treino.push('Depois de mudar o botão, jogue 2 minutos só atirando e andando para o dedo acostumar.');}
+ if(sy.botao){btn+=S.bt==='p'||S.cfg.btn<=45?2:3;pos='Arraste o botão de atirar um pouco pra onde o polegar já descansa, longe do agachar.';
+  diag.push('<b>O botão atrapalha:</b> antes de aumentar muito, tente mudar a posição. Mudança de tamanho é só de 2 a 3 pontos.');
+  treino.push('Depois de mexer no botão, jogue 2 minutos só atirando e andando pro dedo acostumar.');}
  if(sy.fps){
   diag.push('<b>Travou ou caiu FPS:</b> nenhuma sensi resolve isso. Arrume o celular primeiro.');
   treino.push('Gráficos em Suave, FPS no máximo que aparecer, modo jogo da marca ligado, apps fechados e celular frio. Grave outro clipe depois.');}
- if(ctx.marks.length)diag.push(`Você marcou <b>${ctx.marks.length} erro${ctx.marks.length>1?'s':''}</b> (${ctx.marks.map(fmt).join(', ')}).${ctx.marks.length>=3?' Como se repete, vale a pena aplicar o ajuste.':' Grave mais um clipe depois do ajuste para confirmar.'}`);
+ if(ctx.marks.length)diag.push(`Você marcou <b>${ctx.marks.length} erro${ctx.marks.length>1?'s':''}</b> (${ctx.marks.map(fmt).join(', ')}).`);
+ diag.push('Se o ajuste piorar, toque em <b>Restaurar "Antes"</b> na aba Presets e comparação.');
  return {diag,a,btn,pos,treino};
 }
 function readCtx(){
@@ -571,7 +611,7 @@ async function analisar(){
  if(!r)r=regras(ctx);
  const n={...S.cfg};
  for(const k in r.a)n[k]=cl(n[k]+r.a[k],0,200);
- n.btn=cl(n.btn+(r.btn||0),30,200);
+ n.btn=S.bt==='p'?cl(n.btn+(r.btn||0),35,48):cl(n.btn+(r.btn||0),30,200);
  lastNew=n;
  const rows=[...K,['btn','Botão de atirar']].filter(([k])=>n[k]!==S.cfg[k]).map(([k,l])=>{
   const dl=n[k]-S.cfg[k],u=k==='btn'?'%':'';
@@ -630,10 +670,14 @@ document.addEventListener('click',e=>{
  if(b.dataset.m!=null){const i=+b.dataset.m,v=$('vid');if(Math.abs(v.currentTime-marks[i])<0.05){marks.splice(i,1);drawMarks()}else{v.pause();v.currentTime=marks[i];toast('Toque de novo no mesmo erro para apagar.')}return}
  if(b.dataset.l!=null){const f=S.favs[+b.dataset.l];if(f.man)S.man=f.man;S.dev=f.devId;S.f=f.f;S.pre=f.pre;S.cfg={...f.cfg};save();drawList();drawRes();drawPre();drawCmp();tab('aparelho');toast('Favorito carregado.');return}
  if(b.dataset.x!=null){S.favs.splice(+b.dataset.x,1);save();drawFavs();return}
+ if(b.dataset.lv){S.lvl=b.dataset.lv;if(S.lvl!=='minha'||S.mine){S.pre=null;S.cfg=base(dev(),S.f)}save();drawRes();drawPre();drawCmp();return}
+ if(b.dataset.bt){S.bt=b.dataset.bt;if(S.bt!=='meu')S.cfg.btn=base(dev(),S.f).btn;save();drawRes();drawCmp();return}
  switch(b.id){
+  case 'mine-go':{const m={};K.forEach(([k])=>{const v=parseInt($('my-'+k).value,10);m[k]=isNaN(v)?S.cfg[k]:cl(v,0,200)});S.mine=m;S.lvl='minha';S.pre=null;S.cfg=base(dev(),S.f);save();drawRes();drawPre();drawCmp();toast('Agora o app parte da sua sensi.');break}
+  case 'mb-go':{const v=parseInt($('mb').value,10);S.myBtn=isNaN(v)?42:cl(v,20,200);S.bt='meu';S.cfg.btn=S.myBtn;save();drawRes();drawCmp();toast('Botão em '+S.myBtn+'%.');break}
   case 'b-copy':copyAll();break;
   case 'cpx':$('cpbox').classList.add('hide');break;
-  case 'b-reset':S.pre=null;S.cfg=base(dev(),S.f);save();drawRes();drawPre();drawCmp();toast('Voltou ao padrão do aparelho.');break;
+  case 'b-reset':S.pre=null;S.cfg=base(dev(),S.f);save();drawRes();drawPre();drawCmp();toast('Voltou ao seu ponto de partida.');break;
   case 'b-fav':addFav('');break;
   case 'fsave':addFav($('fn').value.trim());$('fn').value='';break;
   case 'a-before':case 'c-save':saveBefore();break;
